@@ -106,7 +106,7 @@ if (n) setTimeout(function () { n.focus({ preventScroll: true }); }, menos ? 0 :
 });
 });
 if (form) {
-var tel = $('#f-zap'), cnpj = $('#f-cnpj'), fat = $('#f-fat'), inv = $('#f-inv'), cond = $('#cond');
+var tel = $('#f-zap'), seg = $('#f-seg'), fat = $('#f-fat'), inv = $('#f-inv'), cond = $('#cond');
 var btn = $('.enviar', form), falha = $('#falha'), txtBtn = btn.textContent;
 var soNum = function (v) { return v.replace(/\D/g, ''); };
 tel.addEventListener('input', function () {
@@ -118,14 +118,6 @@ o += ') ' + n.slice(2, corte);
 if (n.length > corte) o += '-' + n.slice(corte);
 }
 tel.value = o;
-});
-cnpj.addEventListener('input', function () {
-var n = soNum(cnpj.value).slice(0, 14), o = n.slice(0, 2);
-if (n.length > 2) o += '.' + n.slice(2, 5);
-if (n.length > 5) o += '.' + n.slice(5, 8);
-if (n.length > 8) o += '/' + n.slice(8, 12);
-if (n.length > 12) o += '-' + n.slice(12);
-cnpj.value = o;
 });
 var regras = {
 nome: function (v) { return v.trim().length > 1 || 'Escreva seu nome.'; },
@@ -151,7 +143,7 @@ el.addEventListener('change', function () { if (el.hasAttribute('aria-invalid'))
 var condicional = function () {
 var o = fat.options[fat.selectedIndex], abre = !!(o && o.hasAttribute('data-p'));
 cond.classList.toggle('ab', abre);
-cnpj.disabled = !abre; inv.disabled = !abre;
+inv.disabled = !abre;
 if (!abre) { inv.selectedIndex = 0; valida(inv); }
 };
 fat.addEventListener('change', condicional);
@@ -170,15 +162,16 @@ ev.preventDefault();
 var primeiro = null;
 campos.forEach(function (el) { if (!valida(el) && !primeiro) primeiro = el; });
 if (primeiro) { primeiro.focus(); return; }
-var o = fat.options[fat.selectedIndex], classe = o.getAttribute('data-c');
-if (o.hasAttribute('data-p') && inv.value === 'Não') classe = 'D';
+var o = fat.options[fat.selectedIndex], top = seg.options[seg.selectedIndex].hasAttribute('data-top');
+var classe = o.hasAttribute('data-alto') ? (top ? 'A' : 'B') : (top ? 'C' : 'D'), destino = classe;
+if (o.hasAttribute('data-p') && inv.value === 'Não') { destino = 'descarte'; classe += ' · descarte'; }
 var destinos = JSON.parse(form.getAttribute('data-destinos'));
 var segue = function () {
 try {
 sessionStorage.setItem('inova_envio', classe);
 sessionStorage.setItem('inova_nome', form.nome.value.trim().split(/\s+/)[0].slice(0, 30));
 } catch (e) {}
-location.href = (destinos[classe] || destinos.B) + '/';
+location.href = (destinos[destino] || destinos.C) + '/';
 };
 var dados = new URLSearchParams();
 $$('input[name],select[name]', form).forEach(function (el) { if (!el.disabled) dados.append(el.name, el.value.trim()); });
